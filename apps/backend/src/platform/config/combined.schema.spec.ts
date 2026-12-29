@@ -8,6 +8,7 @@ import { VALIDATION_SCHEMA } from "./combined.schema.js";
  */
 const DOCUMENTED_ONLY = {
     PORT: "general",
+    LISTEN_HOST: "general",
     VAULT_ADDR: "encryption",
     VAULT_TOKEN: "encryption",
     AWS_REGION: "encryption",
@@ -48,6 +49,7 @@ describe("VALIDATION_SCHEMA documented-only variables", () => {
         const env = {
             ...REQUIRED_ENV,
             PORT: String.raw`\\.\pipe\eudiplo`,
+            LISTEN_HOST: "127.0.0.1",
             VAULT_ADDR: "",
             VAULT_TOKEN: "",
             AWS_REGION: "eu-central-1",
@@ -60,4 +62,16 @@ describe("VALIDATION_SCHEMA documented-only variables", () => {
         expect(error).toBeUndefined();
         expect(value).toMatchObject(env);
     });
+
+    it.each(["localhost", "[::1]", "0.0.0.0/0", "   "])(
+        "refuses LISTEN_HOST=%s, which is no IP address",
+        (host) => {
+            const { error } = VALIDATION_SCHEMA.validate({
+                ...REQUIRED_ENV,
+                LISTEN_HOST: host,
+            });
+
+            expect(error?.message).toContain("LISTEN_HOST");
+        },
+    );
 });

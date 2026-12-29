@@ -30,6 +30,15 @@ export const BASE_VALIDATION_SCHEMA = Joi.object({
         .allow("")
         .description("Port the HTTP(S) server listens on (default: 3000)")
         .meta({ group: "general", order: 12 }),
+    // Read from process.env in bootstrap.ts, like PORT.
+    LISTEN_HOST: Joi.string()
+        .ip({ cidr: "forbidden" })
+        .optional()
+        .allow("")
+        .description(
+            "IP address the HTTP(S) server binds to (default: all interfaces). `127.0.0.1` keeps a backend run from source reachable from this machine only, for example behind a local reverse proxy. Leave it unset in a container. Ignored when `PORT` is a named pipe.",
+        )
+        .meta({ group: "general", order: 13 }),
     GRAFANA_URL: Joi.string()
         .uri({ scheme: ["http", "https"] })
         .optional()

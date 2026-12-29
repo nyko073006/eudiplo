@@ -360,3 +360,16 @@ export function startupMessage(start: {
 }): string {
     return `EUDIPLO ${start.version} started on port ${start.port} (${start.baseUrl}), TLS: ${start.tlsEnabled ? "Enabled" : "Disabled"}, Mode: ${signInMode(start.authMode)}`;
 }
+
+/**
+ * The port, and with `LISTEN_HOST` the address, for `app.listen()`. A `PORT`
+ * that is not a number is a named pipe or socket path, which has no address.
+ */
+export function listenArguments(
+    env: Record<string, string | undefined>,
+): [port: string | number, host?: string] {
+    const port = env.PORT ?? 3000;
+    return env.LISTEN_HOST && !Number.isNaN(Number(port))
+        ? [port, env.LISTEN_HOST]
+        : [port];
+}

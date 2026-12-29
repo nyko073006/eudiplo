@@ -1,8 +1,8 @@
 import Joi from "joi";
 
 /**
- * Loopback address of this backend, used for its requests to itself. Without
- * one (built-in TLS, whose certificate does not name 127.0.0.1, or a PORT
+ * Address of this backend for its requests to itself: loopback, or the address
+ * of LISTEN_HOST when the server is bound to a single one. Without one (built-in TLS, whose certificate does not name 127.0.0.1, or a PORT
  * that is not a TCP port, such as a named pipe), those requests use
  * PUBLIC_URL. Keys after INTERNAL_URL in the schema are still unconverted
  * here, so TLS_ENABLED may be a string.
@@ -10,7 +10,12 @@ import Joi from "joi";
 function defaultInternalUrl(env: Record<string, unknown>): string | undefined {
     const port = env.PORT ? String(env.PORT) : "3000";
     const tls = String(env.TLS_ENABLED ?? false).toLowerCase() === "true";
-    return /^\d+$/.test(port) && !tls ? `http://127.0.0.1:${port}` : undefined;
+    if (!/^\d+$/.test(port) || tls) {
+        return undefined;
+    }
+    const bound = String(env.LISTEN_HOST ?? "");
+    const host = ["", "0.0.0.0", "::"].includes(bound) ? "127.0.0.1" : bound;
+    return `http://${host.includes(":") ? `[${host}]` : host}:${port}`;
 }
 
 export const ISSUER_VALIDATION_SCHEMA = Joi.object({
@@ -29,7 +34,7 @@ export const ISSUER_VALIDATION_SCHEMA = Joi.object({
             group: "general",
             order: 11,
             defaultText:
-                "`http://127.0.0.1:<PORT>`; none with `TLS_ENABLED=true` or a `PORT` that is not a number",
+                "`http://127.0.0.1:<PORT>`, with the address of `LISTEN_HOST` if set; none with `TLS_ENABLED=true` or a `PORT` that is not a number",
         }),
 
     ISSUER_MULTI_CONSUMPTION: Joi.boolean()

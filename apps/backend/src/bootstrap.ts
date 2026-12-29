@@ -16,6 +16,7 @@ import {
     docsConnectUrls,
     filterOpenApiPaths,
     GLOBAL_PREFIX_EXCLUSIONS,
+    listenArguments,
     ROUTE_CONFLICT_POLICY,
     securityHeadersOptions,
     signInMode,
@@ -192,8 +193,8 @@ export async function bootstrap(options: BootstrapOptions = {}) {
         const logger =
             app.getHttpAdapter().getInstance().locals?.logger || console;
 
-        await app.listen(process.env.PORT ?? 3000).then(() => {
-            const port = process.env.PORT ?? 3000;
+        const [port, host] = listenArguments(process.env);
+        await (host ? app.listen(port, host) : app.listen(port)).then(() => {
             const publicUrl = configService.get<string>("PUBLIC_URL");
             const version = process.env.VERSION ?? "main";
             const nodeEnv = process.env.NODE_ENV ?? "development";

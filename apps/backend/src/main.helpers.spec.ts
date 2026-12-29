@@ -17,6 +17,7 @@ import {
     docsConnectUrls,
     GLOBAL_PREFIX_EXCLUSIONS,
     isManagementApiPath,
+    listenArguments,
     ROUTE_CONFLICT_POLICY,
     securityHeadersOptions,
     startupMessage,
@@ -494,4 +495,31 @@ describe("startupMessage", () => {
             );
         },
     );
+});
+
+describe("listenArguments", () => {
+    it("listens on port 3000 of all interfaces by default", () => {
+        expect(listenArguments({})).toEqual([3000]);
+        expect(listenArguments({ PORT: "8080", LISTEN_HOST: "" })).toEqual([
+            "8080",
+        ]);
+    });
+
+    it("binds the address of LISTEN_HOST", () => {
+        expect(listenArguments({ LISTEN_HOST: "127.0.0.1" })).toEqual([
+            3000,
+            "127.0.0.1",
+        ]);
+        expect(listenArguments({ PORT: "8080", LISTEN_HOST: "::1" })).toEqual([
+            "8080",
+            "::1",
+        ]);
+    });
+
+    it("ignores LISTEN_HOST when PORT is a named pipe or socket path", () => {
+        const pipe = String.raw`\\.\pipe\eudiplo`;
+        expect(
+            listenArguments({ PORT: pipe, LISTEN_HOST: "127.0.0.1" }),
+        ).toEqual([pipe]);
+    });
 });

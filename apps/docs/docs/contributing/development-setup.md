@@ -53,6 +53,7 @@ Settings you often need locally:
 | Variable | Purpose |
 | --- | --- |
 | `PUBLIC_URL` | URL wallets use to reach the backend (`.env.example`: `http://localhost:3000`). A wallet on a phone needs a public HTTPS URL; the [Foundation cookbook](../cookbooks/foundation.md) shows how to get one with a tunnel. |
+| `LISTEN_HOST=127.0.0.1` | Keeps the backend reachable from this machine only. By default it listens on all interfaces, so other devices in the network reach it too. Leave it unset if a phone connects directly. |
 | `OUTBOUND_URL_ALLOW_HTTP=true`, `OUTBOUND_URL_ALLOW_PRIVATE_NETWORK=true` | Webhooks, attribute providers, the KMS providers of a tenant `kms.json`, metadata imports, schema metadata downloads, trust lists, status lists, federation entities, the EUDI Hub, and external or upstream authorization servers reject HTTP and private or loopback targets by default, and a federation `entityId` must be `https`. Enable both to call services on your machine. The dev container sets both. |
 | `CONFIG_IMPORT_MODE=upsert` | Imports the tenant configuration in `CONFIG_FOLDER` (default: `assets/config`, the demo tenant) on every start. The default is `disabled`. |
 

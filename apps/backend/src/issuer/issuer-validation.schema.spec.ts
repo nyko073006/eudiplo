@@ -46,6 +46,18 @@ describe("INTERNAL_URL default", () => {
         );
     });
 
+    it.each([
+        ["127.0.0.1", "http://127.0.0.1:3199"],
+        ["::1", "http://[::1]:3199"],
+        ["192.0.2.10", "http://192.0.2.10:3199"],
+        // The wildcard addresses include loopback.
+        ["0.0.0.0", "http://127.0.0.1:3199"],
+        ["::", "http://127.0.0.1:3199"],
+        ["", "http://127.0.0.1:3199"],
+    ])("follows LISTEN_HOST=%s", (host, url) => {
+        expect(internalUrl({ PORT: "3199", LISTEN_HOST: host })).toBe(url);
+    });
+
     it("does not replace a configured INTERNAL_URL", () => {
         expect(
             internalUrl({
